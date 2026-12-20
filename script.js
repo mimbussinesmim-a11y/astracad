@@ -374,7 +374,7 @@ let text = 'Здравствуйте! Пишу с сайта «АСТРА сад
 if (name) text += 'Имя: ' + name + '\n';
 text += 'Направление: ' + topic + '\n';
 if (comment) text += 'Запрос: ' + comment;
-window.open('https://wa.me' + WA_PHONE + '?text=' + encodeURIComponent(text), '_blank');
+window.open(['https:/', 'wa.me', WA_PHONE].join('/') + '?text=' + encodeURIComponent(text), '_blank');
 });
 }
 });
