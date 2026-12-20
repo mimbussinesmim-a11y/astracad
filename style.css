@@ -974,3 +974,47 @@ h1, h2, h3, .brand-name, .footer-logo, .metric-num {
   .products-grid, .catalog-grid, .addresses-grid { grid-template-columns: 1fr; }
   .dev-card { align-items: flex-start; }
 }
+/* Исправление масштаба и ширины на мобильных телефонах */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 720px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .hero {
+    padding: 36px 0 54px;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+  }
+
+  .hero-metrics {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .metric-sep {
+    display: none;
+  }
+
+  .arch-frame {
+    height: 360px;
+  }
+
+  .accent-thumb {
+    left: 10px;
+    top: 16px;
+    width: 96px;
+    height: 96px;
+    font-size: 16px;
+  }
+
+  .cursor-glow {
+    display: none;
+  }
+}
