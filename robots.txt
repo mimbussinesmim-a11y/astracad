@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /google6e5c07de800d83b2.html
+
+Sitemap: https://mimbussinesmim-a11y.github.io/astracad/sitemap.xml
