@@ -29,13 +29,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let products = loadProducts();
 
-  function saveProducts(list) {
+    function saveProducts(list) {
     products = list;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch (e) {
+      alert('Память браузера заполнена — скачайте products.js, чтобы сохранить изменения.');
+    }
     updateAllCounter();
     renderProducts(currentFilter);
     renderAdminList();
   }
+
 
   function updateAllCounter() {
     if (!filterBar) return;
@@ -267,41 +272,81 @@ alert('Неверный PIN-код');
 }
 });
 }
-if (newFile) {
-newFile.addEventListener('change', () => {
-const file = newFile.files && newFile.files[0];
-if (!file) return;
-if (newImg) newImg.value = 'images/' + file.name;
-const reader = new FileReader();
-reader.onload = (ev) => {
-uploadedPreviewData = ev.target.result;
-};
-reader.readAsDataURL(file);
-});
-}
-if (addProductForm) {
-addProductForm.addEventListener('submit', (e) => {
-e.preventDefault();
-const title = document.getElementById('newTitle').value.trim();
-const price = document.getElementById('newPrice').value.trim();
-const cat = document.getElementById('newCat').value;
-const tag = document.getElementById('newTag').value.trim();
-const imgPath = newImg.value.trim();
-const nextId = products.length ? Math.max(...products.map((p) => p.id)) + 1 : 1;
-const newItem = {
-id: nextId,
-title,
-price,
-cat,
-tag,
-img: uploadedPreviewData || imgPath,
-exportImg: imgPath
-};
-saveProducts([newItem, ...products]);
-addProductForm.reset();
-uploadedPreviewData = '';
-});
-}
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          const maxSide = 900;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (newFile) {
+    newFile.addEventListener('change', async () => {
+      const file = newFile.files && newFile.files[0];
+      if (!file) return;
+      if (newImg) newImg.value = 'images/' + file.name;
+      const submitBtn = addProductForm && addProductForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        uploadedPreviewData = await compressImage(file);
+      } catch (err) {
+        alert('Не удалось обработать фото. Попробуйте другой файл.');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  }
+
+  if (addProductForm) {
+    addProductForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('newTitle').value.trim();
+      const price = document.getElementById('newPrice').value.trim();
+      const cat = document.getElementById('newCat').value;
+      const tag = document.getElementById('newTag').value.trim();
+      const imgPath = newImg.value.trim();
+      if (!title || !price) return;
+      const nextId = products.length ? Math.max(...products.map((p) => p.id)) + 1 : 1;
+      const newItem = {
+        id: nextId,
+        title,
+        price,
+        cat,
+        tag,
+        img: uploadedPreviewData || imgPath,
+        exportImg: imgPath
+      };
+      saveProducts([newItem, ...products]);
+      addProductForm.reset();
+      uploadedPreviewData = '';
+      alert('Растение «' + title + '» добавлено в каталог!');
+    });
+  }
+
 if (downloadProductsBtn) {
 downloadProductsBtn.addEventListener('click', () => {
 const cleanList = products.map((p) => ({
