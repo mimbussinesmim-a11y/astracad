@@ -122,6 +122,9 @@
         <p>Нажмите на карточку, чтобы рассмотреть растение ближе, или закажите сразу в WhatsApp.</p>
       </div>
       <div class="filter-bar reveal" id="filterBar">
+        <button class="filter-btn" data-filter="soil">Грунты</button>
+        <button class="filter-btn" data-filter="fertilizers">Удобрения</button>
+        <button class="filter-btn" data-filter="protection">Защита</button>
         <button class="filter-btn active" data-filter="all">Все растения (37)</button>
         <button class="filter-btn" data-filter="large">Крупномеры и фикусы</button>
         <button class="filter-btn" data-filter="succulents">Суккуленты и кактусы</button>
@@ -255,6 +258,9 @@
           <input type="text" id="newTitle" placeholder="Название (например, Монстера)" required />
           <input type="text" id="newPrice" placeholder="Цена (например, 4 500 ₽)" required />
           <select id="newCat">
+            <option value="soil">Грунты</option>
+            <option value="fertilizers">Удобрения</option>
+            <option value="protection">Защита</option>
             <option value="large">Крупномеры и фикусы</option>
             <option value="succulents">Суккуленты и кактусы</option>
             <option value="blooming">Цветущие и луковичные</option>
